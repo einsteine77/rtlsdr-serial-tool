@@ -1,0 +1,43 @@
+name: Build and attach exe
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile RtlSerialTool.exe (.NET Framework csc, DLLs embedded)
+        shell: cmd
+        run: >
+          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          /nologo /target:winexe /optimize+ /platform:anycpu
+          /r:System.Windows.Forms.dll /r:System.Drawing.dll
+          /resource:lib\x64\rtlsdr.dll,rtlsdr_x64.dll
+          /resource:lib\x86\rtlsdr.dll,rtlsdr_x86.dll
+          /out:RtlSerialTool.exe src\RtlSerialTool.cs
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE LICENSE.txt
+          Compress-Archive -Path RtlSerialTool.exe, LICENSE.txt, THIRD-PARTY-NOTICES.md -DestinationPath RtlSerialTool-exe.zip
+          Get-FileHash RtlSerialTool.exe, RtlSerialTool-exe.zip -Algorithm SHA256 | Format-Table -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RtlSerialTool-exe
+          path: RtlSerialTool-exe.zip
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" RtlSerialTool-exe.zip --clobber
