@@ -132,3 +132,7 @@ mcs -langversion:5 -nostdlib -noconfig -target:winexe -platform:anycpu \
 - The EEPROM format handling follows osmocom's `rtl_eeprom`.
 
 Changing EEPROM contents is at your own risk. The tool backs up and verifies every write, but keep your backups.
+
+---
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/jmedinacs)
